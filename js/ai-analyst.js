@@ -379,6 +379,146 @@ function _aiMd(text){
   return out.join('');
 }
 
+// ---------- 차트 ----------
+// 차트는 모델이 아니라 코드가 그린다: 조회 결과(표)와 같은 값을 쓰므로 표와 차트 숫자가 항상 같다.
+// 월·일자로 묶었으면 선 그래프, 아니면 가로 막대. 지표가 여러 개면 버튼으로 바꿔 본다(단위가 달라 한 축에 못 그림).
+const AI_CHART_COLORS = ['#f28a00', '#3975d5', '#18794e', '#6658c7', '#c2413a', '#969ba3'];
+const AI_CHART_MAX_SERIES = 6;
+const _aiChartSpecs = {};
+const _aiCharts = {};
+let _aiChartSeq = 0;
+let _aiChartJsPromise = null;
+
+function _aiLoadChartJs(){
+  if(window.Chart) return Promise.resolve();
+  if(!_aiChartJsPromise){
+    _aiChartJsPromise = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js';
+      s.onload = resolve;
+      s.onerror = () => { _aiChartJsPromise = null; reject(new Error('차트 라이브러리를 불러오지 못했습니다')); };
+      document.head.appendChild(s);
+    });
+  }
+  return _aiChartJsPromise;
+}
+
+function _aiChartSpec(t){
+  const r = t.result || {};
+  if(!r.rows || r.rows.length < 2) return null;
+  const groupBy = r.columns.filter(c => !CR_METRIC_DEFS[c]);
+  const metrics = r.columns.filter(c => CR_METRIC_DEFS[c] && r.rows.some(x => Number.isFinite(x[c])));
+  if(!groupBy.length || !metrics.length) return null;
+  const timeAxis = groupBy.find(a => a === '일자') || groupBy.find(a => a === '월') || '';
+  const xs = timeAxis ? [...new Set(r.rows.map(x => x[timeAxis]))].sort() : [];
+  const line = !!timeAxis && xs.length >= 2;
+  return {
+    rows: r.rows, groupBy, metrics, timeAxis, xs, line,
+    metric: metrics.includes(t.args.sort_by) ? t.args.sort_by : metrics[0],
+    height: line ? 260 : Math.max(170, r.rows.length * 26 + 50),
+  };
+}
+
+// 축 눈금용 짧은 표기 (광고비 85,454,877원 → 8,545만원)
+function _aiShort(v, type){
+  if(!Number.isFinite(v)) return '';
+  if(type === 'percent') return `${v.toLocaleString('ko-KR', {maximumFractionDigits: 1})}%`;
+  const a = Math.abs(v);
+  if(type === 'money'){
+    if(a >= 1e8) return `${(v / 1e8).toLocaleString('ko-KR', {maximumFractionDigits: 1})}억원`;
+    if(a >= 1e4) return `${Math.round(v / 1e4).toLocaleString('ko-KR')}만원`;
+    return `${Math.round(v).toLocaleString('ko-KR')}원`;
+  }
+  return Math.round(v).toLocaleString('ko-KR');
+}
+
+function _aiBuildChart(cid){
+  const sp = _aiChartSpecs[cid], canvas = document.getElementById(cid);
+  if(!sp || !canvas || !window.Chart) return;
+  if(_aiCharts[cid]) _aiCharts[cid].destroy();
+  const m = sp.metric, type = CR_METRIC_DEFS[m].type;
+  const num = v => Number.isFinite(v) ? v : null;
+  let cfg;
+  if(sp.line){
+    const others = sp.groupBy.filter(a => a !== sp.timeAxis);
+    const series = new Map();
+    sp.rows.forEach(r => {
+      const k = others.map(a => r[a]).join(' · ') || m;
+      let o = series.get(k);
+      if(!o){ o = {pts: new Map(), weight: 0}; series.set(k, o); }
+      o.pts.set(r[sp.timeAxis], num(r[m]));
+      o.weight += Math.abs(r[m]) || 0;
+    });
+    const top = [...series.entries()].sort((a, b) => b[1].weight - a[1].weight).slice(0, AI_CHART_MAX_SERIES);
+    cfg = {
+      type: 'line',
+      data: {
+        labels: sp.xs,
+        datasets: top.map(([k, o], i) => ({
+          label: k, data: sp.xs.map(x => o.pts.has(x) ? o.pts.get(x) : null),
+          borderColor: AI_CHART_COLORS[i], backgroundColor: AI_CHART_COLORS[i],
+          borderWidth: 2, pointRadius: sp.xs.length > 31 ? 0 : 3, tension: .25, spanGaps: false,
+        })),
+      },
+      options: {scales: {y: {beginAtZero: true}}},
+    };
+  } else {
+    cfg = {
+      type: 'bar',
+      data: {
+        labels: sp.rows.map(r => sp.groupBy.map(a => r[a]).join(' · ')),
+        datasets: [{label: m, data: sp.rows.map(r => num(r[m])), backgroundColor: AI_CHART_COLORS[0], borderRadius: 3}],
+      },
+      options: {indexAxis: 'y', scales: {x: {beginAtZero: true}}},
+    };
+  }
+  const valueAxis = sp.line ? 'y' : 'x';
+  cfg.options = {
+    responsive: true, maintainAspectRatio: false, animation: false,
+    ...cfg.options,
+    scales: {
+      ...cfg.options.scales,
+      [valueAxis]: {...cfg.options.scales[valueAxis], ticks: {callback: v => _aiShort(v, type)}},
+    },
+    plugins: {
+      legend: {display: sp.line && cfg.data.datasets.length > 1, position: 'bottom', labels: {boxWidth: 10, font: {size: 11}}},
+      title: {display: true, text: m, font: {size: 12}},
+      tooltip: {callbacks: {label: c => `${c.dataset.label}: ${_crFormat(c.parsed[valueAxis], m)}`}},
+    },
+  };
+  _aiCharts[cid] = new Chart(canvas, cfg);
+}
+
+function aiChartMetric(btn){
+  const cid = btn.dataset.cid, sp = _aiChartSpecs[cid];
+  if(!sp) return;
+  sp.metric = btn.dataset.metric;
+  btn.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+  _aiBuildChart(cid);
+}
+
+// 답변이 화면에 들어간 뒤 호출: 라이브러리를 (필요하면) 불러와 이번 답변의 차트들을 그린다
+async function _aiMountCharts(box){
+  const blocks = [...box.querySelectorAll('.ai-chart[data-cid]')];
+  if(!blocks.length) return;
+  try{
+    await _aiLoadChartJs();
+    blocks.forEach(b => _aiBuildChart(b.dataset.cid));
+  }catch(e){
+    blocks.forEach(b => { b.innerHTML = `<div class="ai-trace__err">${escHtml(e.message || '차트를 그리지 못했습니다')} (표는 아래에 있습니다)</div>`; });
+  }
+}
+
+function _aiChartHtml(sp){
+  const cid = 'ai-chart-' + (++_aiChartSeq);
+  _aiChartSpecs[cid] = sp;
+  const btns = sp.metrics.length > 1
+    ? `<div class="tab-bar ai-chart__bar">${sp.metrics.map(m =>
+        `<button class="tab-btn${m === sp.metric ? ' active' : ''}" data-cid="${cid}" data-metric="${escHtml(m)}" onclick="aiChartMetric(this)">${escHtml(m)}</button>`).join('')}</div>`
+    : '';
+  return `<div class="ai-chart" data-cid="${cid}">${btns}<div class="ai-chart__canvas" style="height:${sp.height}px"><canvas id="${cid}"></canvas></div></div>`;
+}
+
 function _aiTraceHtml(trace){
   if(!trace.length) return '';
   return trace.map((t, i) => {
@@ -392,7 +532,8 @@ function _aiTraceHtml(trace){
       isMetric(c) ? `<td class="num">${escHtml(_crFormat(row[c], c))}</td>` : `<td>${escHtml(row[c])}</td>`
     ).join('') + '</tr>').join('');
     const more = r.truncated ? ` · 상위 ${r.returned}개만 (전체 ${r.groups_total}개)` : ` · ${r.returned}행`;
-    return `<details class="ai-trace"><summary>${head}${more}</summary>
+    const spec = _aiChartSpec(t);
+    return `<details class="ai-trace"${spec ? ' open' : ''}><summary>${head}${more}</summary>${spec ? _aiChartHtml(spec) : ''}
       <div class="table-wrap"><table class="tbl-dense"><thead>${thead}</thead><tbody>${tbody}</tbody></table></div></details>`;
   }).join('');
 }
@@ -432,6 +573,7 @@ async function aiAsk(){
     body.classList.remove('ai-msg__body--wait');
     body.innerHTML = _aiMd(text);
     traceBox.innerHTML = _aiTraceHtml(trace);
+    _aiMountCharts(traceBox);
     _aiHistory.push({q: question, a: text});
   }catch(e){
     body.classList.remove('ai-msg__body--wait');
@@ -451,6 +593,8 @@ function aiUseExample(i){
 
 function aiResetChat(){
   _aiHistory.length = 0;
+  Object.keys(_aiCharts).forEach(k => { _aiCharts[k].destroy(); delete _aiCharts[k]; });
+  Object.keys(_aiChartSpecs).forEach(k => delete _aiChartSpecs[k]);
   document.getElementById('ai-feed').innerHTML = '';
 }
 

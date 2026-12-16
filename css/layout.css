@@ -420,6 +420,9 @@ select,input[type="text"],input[type="search"]{border-color:var(--border)!import
 .ai-trace{margin-top:6px;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
 .ai-trace summary{padding:7px 11px;color:var(--muted);font-size:11px;font-weight:600;cursor:pointer}
 .ai-trace .table-wrap{border-top:1px solid var(--border)}
+.ai-chart{padding:10px 11px 6px;border-top:1px solid var(--border)}
+.ai-chart .ai-chart__bar{margin:0 0 8px}
+.ai-chart__canvas{position:relative}
 .ai-trace__err{padding:8px 11px;color:var(--faint);font-size:11px}
 .ai-examples{margin:0}
 .ai-examples .tab-btn{font-size:11px}

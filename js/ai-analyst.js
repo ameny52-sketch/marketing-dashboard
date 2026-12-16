@@ -473,7 +473,7 @@ function _aiRefreshSettingsView(){
   const key = _aiKey();
   document.getElementById('ai-model-input').value = _aiModel();
   document.getElementById('ai-key-input').value = '';
-  _aiSetStatus(key ? `키 저장됨 (…${key.slice(-4)})` : '아직 키가 없습니다', key ? 'ok' : '');
+  _aiSetStatus(key ? '' : '아직 키가 없습니다', '');
   _aiShowSettings(!key);
 }
 
@@ -508,11 +508,10 @@ async function aiLoadModels(fromSave){
       .filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /^models\/gemini/.test(m.name))
       .map(m => m.name.replace(/^models\//, ''));
     document.getElementById('ai-model-list').innerHTML = names.map(n => `<option value="${escHtml(n)}"></option>`).join('');
-    const key = _aiKey();
     const cur = _aiModel();
     const known = names.includes(cur);
     _aiSetStatus(
-      `키 확인 완료 (…${key.slice(-4)}) · 사용 가능한 모델 ${names.length}개` + (known ? '' : ` · ⚠ "${cur}" 는 목록에 없습니다. 모델 칸을 목록에서 골라주세요`),
+      `키 확인 완료 · 사용 가능한 모델 ${names.length}개` + (known ? '' : ` · ⚠ "${cur}" 는 목록에 없습니다. 모델 칸을 목록에서 골라주세요`),
       known ? 'ok' : 'err'
     );
     if(fromSave && known) _aiShowSettings(false);

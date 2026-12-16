@@ -40,6 +40,10 @@
         <span class="sidebar-icon"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M15 3v4h4"/><path d="M9 12h6M9 16h6"/></svg></span>
         <span class="sidebar-label">커스텀 보고서</span><span class="sidebar-tooltip">커스텀 보고서</span>
       </button>
+      <button class="media-group-tab" onclick="switchMediaGroup('ai_analysis',this)">
+        <span class="sidebar-icon"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 16l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg></span>
+        <span class="sidebar-label">✦ AI 성과 분석</span><span class="sidebar-tooltip">AI 성과 분석</span>
+      </button>
     </nav>
     <div class="app-sidebar-bottom">
       <button class="app-sidebar-action-btn" id="refresh-data-btn" onclick="refreshAllData(this)" aria-label="데이터 새로고침">
@@ -838,6 +842,50 @@
     </section>
   </div>
 </div>
+<div class="tab-panel" id="panel-ai-analysis">
+  <div class="context-note">
+    <span class="context-note__label">TEST</span>
+    <span class="context-note__text">질문하면 Gemini가 조회 조건을 정하고, 숫자는 이 대시보드 데이터에서 직접 계산해 보여줍니다. 질문과 조회된 집계 결과(원본 행 제외)가 Google로 전송됩니다. 무료 키는 입력 내용이 Google의 서비스 개선에 쓰일 수 있으니 사내 정책을 확인하고 사용하세요.</span>
+  </div>
+
+  <div class="table-card ai-card is-hidden" id="ai-settings">
+    <div class="table-header"><h2>Gemini 설정</h2></div>
+    <div class="ai-settings__body">
+      <label class="ai-field"><span class="cr-field-label">API 키</span>
+        <input type="password" id="ai-key-input" autocomplete="off" placeholder="aistudio.google.com 에서 발급한 키 붙여넣기">
+      </label>
+      <label class="ai-field"><span class="cr-field-label">모델</span>
+        <input type="text" id="ai-model-input" list="ai-model-list" autocomplete="off">
+        <datalist id="ai-model-list"></datalist>
+      </label>
+      <div class="ai-settings__actions">
+        <button class="dl cr-btn-primary" onclick="aiSaveSettings()">저장하고 확인</button>
+        <button class="dl" onclick="aiLoadModels()">모델 목록 불러오기</button>
+        <button class="dl" onclick="aiClearKey()">키 삭제</button>
+      </div>
+      <p class="cr-field-note">키는 이 브라우저(localStorage)에만 저장되고 저장소·서버에는 올라가지 않습니다. 접속 주소(localhost / github.io)마다 따로 입력해야 합니다.</p>
+    </div>
+  </div>
+
+  <div class="table-card ai-card">
+    <div class="table-header">
+      <h2>✦ AI 성과 분석</h2>
+      <div class="table-actions">
+        <span id="ai-key-status" class="status"></span>
+        <button class="dl" onclick="aiResetChat()">대화 지우기</button>
+        <button class="dl" onclick="aiToggleSettings()">설정</button>
+      </div>
+    </div>
+    <div class="ai-body">
+      <div class="ai-feed" id="ai-feed"></div>
+      <div class="ai-examples tab-bar" id="ai-examples"></div>
+      <div class="ai-input">
+        <textarea id="ai-question" rows="2" placeholder="예: 이번 달 네이버 키워드 중 DB단가 낮은 보종은? (Enter 전송, Shift+Enter 줄바꿈)"></textarea>
+        <button class="dl cr-btn-primary" id="ai-send" onclick="aiAsk()">질문하기</button>
+      </div>
+    </div>
+  </div>
+</div>
 </div><!-- /.app-shell -->
 
 <!-- 키워드 드릴다운 모달 -->
@@ -944,6 +992,7 @@
 <script src="./js/display-creative.js"></script>
 <script src="./js/display-export.js"></script>
 <script src="./js/report.js"></script>
+<script src="./js/ai-analyst.js"></script>
 
 <div id="loading-overlay" class="loading-overlay is-hidden">
   <div style="background:#fff;border-radius:12px;padding:2rem 2.5rem;max-width:360px;width:90%;text-align:center">

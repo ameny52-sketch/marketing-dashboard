@@ -399,5 +399,35 @@ select,input[type="text"],input[type="search"]{border-color:var(--border)!import
 @media(max-width:680px){.kpi-grid,.kpi-grid.kpi-grid-9,.kpi-grid.kpi-grid-7,.cpc-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi-card{height:94px}.modal-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.insight-hero{padding:18px!important}.insight-hero:before{display:none}.alert-grid--4col{grid-template-columns:1fr}#insight-cards,#kw-insight-cards{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:480px){.container{padding-left:12px;padding-right:12px}.kpi-grid,.kpi-grid.kpi-grid-9,.kpi-grid.kpi-grid-7,.cpc-summary{grid-template-columns:1fr 1fr}.kpi-card{padding:13px 14px}}
 
+/* ===== AI 성과 분석 ===== */
+.ai-card{margin-bottom:14px}
+.ai-settings__body{display:flex;flex-direction:column;gap:4px;padding:14px 16px 16px}
+.ai-field{display:block;max-width:520px}
+.ai-field input{width:100%;height:34px;padding:0 10px;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:8px;font-size:12px;outline:none}
+.ai-field input:focus{border-color:var(--accent)}
+.ai-settings__actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
+.ai-body{display:flex;flex-direction:column;gap:12px;padding:16px}
+.ai-feed{display:flex;flex-direction:column;gap:12px;min-height:120px;max-height:62vh;overflow-y:auto}
+.ai-feed:empty:before{content:"아래 예시를 누르거나 직접 질문해 보세요.";padding:36px 0;color:var(--faint);font-size:12px;text-align:center}
+.ai-msg{max-width:88%;font-size:13px;line-height:1.65}
+.ai-msg--user{align-self:flex-end;padding:9px 13px;color:var(--text);background:var(--accent-bg);border:1px solid #f6d9a8;border-radius:12px 12px 2px 12px;white-space:pre-wrap}
+.ai-msg--bot{align-self:flex-start;width:88%}
+.ai-msg__body{padding:11px 14px;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:12px 12px 12px 2px}
+.ai-msg__body p{margin:0 0 6px}.ai-msg__body p:last-child{margin-bottom:0}
+.ai-msg__body ul{margin:4px 0 6px;padding-left:18px}
+.ai-msg__body--wait{color:var(--faint)}
+.ai-msg__body--err{color:var(--red);background:var(--red-bg);border-color:#f2c4c0}
+.ai-trace{margin-top:6px;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
+.ai-trace summary{padding:7px 11px;color:var(--muted);font-size:11px;font-weight:600;cursor:pointer}
+.ai-trace .table-wrap{border-top:1px solid var(--border)}
+.ai-trace__err{padding:8px 11px;color:var(--faint);font-size:11px}
+.ai-examples{margin:0}
+.ai-examples .tab-btn{font-size:11px}
+.ai-input{display:flex;gap:8px;align-items:stretch}
+.ai-input textarea{flex:1;min-height:48px;padding:9px 12px;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:8px;font-size:13px;line-height:1.5;resize:vertical;outline:none}
+.ai-input textarea:focus{border-color:var(--accent)}
+.ai-input button{min-width:92px}
+.ai-input button:disabled{opacity:.6;cursor:default}
+
 /* 표시/숨김 토글 — 이 파일이 마지막에 로드되므로, 같은 우선순위의 display 규칙(.main-tabs, .month-picker, .context-note 등)보다 항상 뒤에 와서 숨김 상태가 확실히 이긴다 */
 .is-hidden{display:none}

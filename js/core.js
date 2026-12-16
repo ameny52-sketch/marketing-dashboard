@@ -1209,7 +1209,7 @@ function switchMediaGroup(group, btn){
   subtabsKw.style.display  = 'none';
 
   // 모든 패널 숨김
-  ['panel-alert','panel-cpc','panel-data','panel-daily','panel-kw-main','panel-kw-insight','panel-insight','panel-display','panel-custom-report'].forEach(id=>{
+  ['panel-alert','panel-cpc','panel-data','panel-daily','panel-kw-main','panel-kw-insight','panel-insight','panel-display','panel-custom-report','panel-ai-analysis'].forEach(id=>{
     const el = document.getElementById(id); if(el) el.classList.remove('show');
   });
 
@@ -1277,6 +1277,9 @@ function switchMediaGroup(group, btn){
   } else if(group === 'custom_report'){
     document.getElementById('panel-custom-report').classList.add('show');
     initCustomReportTab();
+  } else if(group === 'ai_analysis'){
+    document.getElementById('panel-ai-analysis').classList.add('show');
+    initAiTab();
   }
 }
 

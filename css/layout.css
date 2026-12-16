@@ -429,7 +429,7 @@ select,input[type="text"],input[type="search"]{border-color:var(--border)!import
 .ai-input{display:flex;gap:8px;align-items:stretch}
 .ai-input textarea{flex:1;min-height:48px;padding:9px 12px;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:8px;font-size:13px;line-height:1.5;resize:vertical;outline:none}
 .ai-input textarea:focus{border-color:var(--accent)}
-.ai-input button{min-width:92px}
+.ai-input button.dl{min-width:92px;justify-content:center;text-align:center}
 .ai-input button:disabled{opacity:.6;cursor:default}
 
 /* 표시/숨김 토글 — 이 파일이 마지막에 로드되므로, 같은 우선순위의 display 규칙(.main-tabs, .month-picker, .context-note 등)보다 항상 뒤에 와서 숨김 상태가 확실히 이긴다 */

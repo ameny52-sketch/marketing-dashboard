@@ -26,7 +26,7 @@
 ```
 mappings.js → core.js → daily-data.js → insight.js → charts.js → alert-board.js
             → keyword.js → app.js → display.js → display-creative.js
-            → display-export.js → report.js
+            → display-export.js → report.js → ai-analyst.js
 ```
 
 | 파일 | 담당 |
@@ -43,6 +43,7 @@ mappings.js → core.js → daily-data.js → insight.js → charts.js → alert
 | `js/display-creative.js` | 소재 랭킹 · 월별 이력 매트릭스 · 이미지 모달 |
 | `js/display-export.js` | 소재별 효율 CSV (팀 엑셀에 붙여넣는 형식) |
 | `js/report.js` | 커스텀 보고서 (피벗 빌더) + 매체별 데이터 어댑터 |
+| `js/ai-analyst.js` | ✦ AI 성과 분석 탭 (Gemini 자연어 조회). `report.js` 의 롱포맷 행·지표 정의를 조회 엔진으로 재사용 |
 | `css/base.css` | 리셋과 기본 요소. **디자인 토큰은 여기 없다** |
 | `css/components.css` | 공통 UI 부품 (KPI 카드, 표, 탭, 모달) + 유틸 클래스 |
 | `css/layout.css` | **디자인 토큰(`:root`)** + 테마 오버라이드 + 화면별 배치 |
@@ -137,6 +138,8 @@ IndexedDB(`adtool_cache_v4`)에 1시간 캐시되고, 사이드바의 "데이터
 
 ## 알아둘 것들
 
+- **AI 성과 분석 탭 (테스트 단계)**: Gemini가 `query_data` 함수 호출로 "어떤 조건으로 조회할지"만 정하고, 숫자는 `_aiRunQuery` 가 `_crBuildRows()` 행을 직접 집계한다(보고서 탭과 같은 지표 정의 → 숫자가 항상 일치). 새 지표·축은 `report.js` 에만 추가하면 AI 탭도 따라온다.
+  **API 키를 코드/저장소에 넣지 말 것** — 저장소가 공개라 그대로 노출된다. 키는 사용자가 화면에서 입력하고 브라우저 localStorage(`adtool_gemini_key`)에만 둔다. Google로 나가는 건 질문과 집계 결과(최대 30행)뿐이며, 무료 키는 입력이 서비스 개선에 쓰일 수 있으니 사내 정책 확인 후 사용. 모델명은 화면에서 바꿀 수 있다(기본 `gemini-2.5-flash`, 설정의 "모델 목록 불러오기"로 실제 사용 가능한 이름 확인)
 - **CSV 내보내기**는 전부 `core.js` 의 `_csvCell` 로 각 칸을 감싼다. 안 쓰면 광고그룹명에 콤마가 있을 때 열이 밀린다
 - **화면 표와 CSV 컬럼은 같이 고쳐야 한다.** 예전에 키워드 표에만 노출수·평균CPC가 있고 CSV엔 빠져 있었다
 - **fetch는 `_fetchWithTimeout`** 을 쓴다. 시트가 죽으면 CSV 대신 HTML 안내 페이지가 200으로 오는데,
@@ -158,5 +161,5 @@ IndexedDB(`adtool_cache_v4`)에 1시간 캐시되고, 사이드바의 "데이터
 
 - `naver_2026.csv` 가 28MB. 월별로 쪼개면 첫 로딩·파싱·깃 용량이 한 번에 개선된다
 - 사내 서버로 옮기면 **gzip 설정**을 꼭 확인할 것 (GitHub Pages는 자동. 없으면 5MB가 45MB가 된다)
-- 자동화 스크립트의 배포 경로(현재 git push)가 문서화돼 있지 않다
+- 자동화 배포 경로: `Goodrich-automation/deploy_to_dashboard.py` 가 6개 CSV를 `data/` 에 복사하고 commit+push 한다(01→02→03→05 순서로 만든 뒤 실행). 사내 서버로 옮기면 이 단계를 다시 설계해야 한다
 - 로그인·권한 기능은 없다. 넣으려면 백엔드가 필요하다

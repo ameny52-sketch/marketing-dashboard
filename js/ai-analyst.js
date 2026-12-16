@@ -11,7 +11,7 @@
 const AI_KEY_LS = 'adtool_gemini_key';
 const AI_MODEL_LS = 'adtool_gemini_model';
 // 모델 이름은 자주 바뀌므로 화면에서 고칠 수 있게 두고, "모델 목록 불러오기"로 실제 사용 가능한 이름을 확인한다
-const AI_DEFAULT_MODEL = 'gemini-2.5-flash';
+const AI_DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 const AI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta';
 const AI_MAX_STEPS = 5;        // 한 질문에서 조회를 최대 몇 번까지 허용할지
 const AI_MAX_ROWS = 30;        // 조회 결과에서 모델에 돌려주는 최대 행 수
